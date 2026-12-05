@@ -28,7 +28,7 @@ const copy = {
     allIncluded: "All records are included in the default count.",
     cite: "Cite this dataset",
     downloads: "Downloads",
-    downloadData: "Download data",
+    downloadData: "Download full spreadsheet (.xlsx)",
     history: "Version archive",
     archived: "Archived version",
     versionPage: "Permanent version page",
@@ -38,7 +38,7 @@ const copy = {
     released: "Published",
     updated: "Files updated",
     license: "License",
-    availability: "Download the CSV, Excel workbook, or complete release package below. The dataset is available under CC BY 4.0.",
+    availability: "Includes Master data and Codebook; formatted for Excel. CSV and complete package downloads are available below. The dataset is available under CC BY 4.0.",
     countingTitle: "What the counts mean.",
     countingNote: "Rows can be excluded from counts because of grouping, date eligibility, or duplicate handling. Exclusion does not, by itself, mean that no contact took place.",
     scopeLabel: "Scope & coverage",
@@ -68,7 +68,7 @@ const copy = {
     allIncluded: "所有记录均计入默认统计。",
     cite: "引用此数据集",
     downloads: "下载",
-    downloadData: "下载数据",
+    downloadData: "下载完整工作簿（.xlsx）",
     history: "历史版本",
     archived: "历史版本",
     versionPage: "版本永久页面",
@@ -78,7 +78,7 @@ const copy = {
     released: "发布日期",
     updated: "文件更新日期",
     license: "许可协议",
-    availability: "您可以在下方下载 CSV、Excel 工作簿或完整发布包。本数据集采用 CC BY 4.0 许可协议。",
+    availability: "包含 Master 数据表和 Codebook 编码手册；保留适合 Excel 阅读的格式。CSV 和完整文件包的下载链接位于下方。本数据集采用 CC BY 4.0 许可协议。",
     countingTitle: "如何理解这些数字。",
     countingNote: "因分组、日期是否符合范围或重复记录等原因，部分行未计入统计。未计入统计本身并不意味着相关接触没有发生。",
     scopeLabel: "范围与覆盖",
@@ -97,6 +97,7 @@ export default function DatasetMemberClient({ release = dataset.release, version
   const number = new Intl.NumberFormat(language === "zh" ? "zh-CN" : "en-US");
   const archived = release.version !== dataset.release.version;
   const allIncluded = release.retainedRecords === release.includedRecords && release.excludedRecords === 0;
+  const workbook = release.files.find((file) => file.format === "XLSX");
 
   return (
     <div className={`dataset-detail-page ${styles.page}`}>
@@ -139,7 +140,7 @@ export default function DatasetMemberClient({ release = dataset.release, version
             <div><dt>{t.license}</dt><dd><a href={release.license}>CC BY 4.0</a></dd></div>
           </dl>
           <div className="dataset-feature-actions">
-            <a className="primary-link" href="#downloads">{t.downloadData}<span aria-hidden="true">↓</span></a>
+            <a className="primary-link" href={workbook?.url ?? "#downloads"}>{workbook ? t.downloadData : t.downloads}<span aria-hidden="true">↓</span></a>
             <a className="text-link" href="#citation">{t.cite}<span aria-hidden="true">↓</span></a>
             <Link className="text-link" href={`${dataset.path}/versions`}>{t.history}<span aria-hidden="true">→</span></Link>
           </div>

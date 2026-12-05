@@ -18,6 +18,9 @@
 .counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: 720px; margin: 24px 0 0; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .counts dt { color: var(--muted); font-size: 12px; line-height: 1.7; }
 .counts dd { margin: 7px 0 0; color: var(--navy); font-size: 25px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.workbook { margin-top: 24px; }
+.workbook a { max-width: 100%; }
+.formatHelp { max-width: 76ch; margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 32px; margin-top: 20px; }
 .actions a, .github { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; font-weight: 700; line-height: 1.6; }
 .permalink { color: var(--red); }

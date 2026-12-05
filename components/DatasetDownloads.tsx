@@ -20,8 +20,9 @@ const copy = {
     method: "How downloads are counted", explanation: "Totals come from GitHub’s counters for the published dataset files listed here. Repeat and automated downloads can be included. These are file-download counts, not unique people or confirmation that a file was saved. GitHub can report a download later than it occurs; a zero count does not mean that a download failed. We check about every five minutes while this page is open and visible.",
     file: "Dataset file", version: "Version", downloads: "Downloads", download: "Download", summary: "Across published dataset files", pending: "Download totals available after release",
     versionSummary: "Files in this version",
-    excel: "Excel (.xlsx)", csv: "CSV (.csv)", zip: "Complete package (.zip)",
-    formatHelp: "Opening in Microsoft Excel? Choose the Excel workbook to keep column widths and text wrapping. CSV contains plain data and does not save formatting.",
+    excel: "Download full spreadsheet (.xlsx)", csv: "CSV — data only", zip: "Complete package (.zip)",
+    workbookHelp: "Includes Master data and Codebook; formatted for Excel.",
+    csvHelp: "CSV contains one data table, with no formatting or Codebook tab. Choose the full spreadsheet for use in Excel.",
   },
   zh: {
     label: "版本与下载", title: "追踪数据的使用。", total: "文件下载次数", loading: "正在加载下载统计…",
@@ -36,8 +37,9 @@ const copy = {
     method: "下载次数如何统计", explanation: "统计来自 GitHub 对此处列出的已发布数据文件的下载计数，可能包含重复下载及自动化下载。这是文件下载次数，不代表独立用户人数，也不能确认文件已保存。GitHub 可能延迟记录下载；计数为零并不意味着下载失败。页面打开且处于可见状态时，我们约每5分钟检查一次。",
     file: "数据文件", version: "版本", downloads: "下载次数", download: "下载", summary: "所有已发布数据文件的合计", pending: "发布后将显示下载统计",
     versionSummary: "此版本的数据文件",
-    excel: "Excel 工作簿（.xlsx）", csv: "CSV 数据（.csv）", zip: "完整文件包（.zip）",
-    formatHelp: "使用 Microsoft Excel 查看？请选择 Excel 工作簿，以保留列宽和自动换行。CSV 仅保存数据，不保留格式。",
+    excel: "下载完整工作簿（.xlsx）", csv: "CSV — 仅数据", zip: "完整文件包（.zip）",
+    workbookHelp: "包含 Master 数据表和 Codebook 编码手册；保留适合 Excel 阅读的格式。",
+    csvHelp: "CSV 仅包含一张数据表，不保留格式，也没有 Codebook 工作表。使用 Excel 时，请选择完整工作簿。",
   },
 };
 
@@ -54,6 +56,7 @@ export default function DatasetDownloads({ slug, compact = false, kind = "datase
   const [retry, setRetry] = useState(0);
   const titleId = useId();
   const t = copy[language];
+  const workbook = release?.files.find((file) => file.format === "XLSX");
   const number = new Intl.NumberFormat(language === "zh" ? "zh-CN" : "en-US");
   // A version page must never show another release's files or total. Keep its
   // direct downloads available even if the statistics service is unavailable.
@@ -112,8 +115,12 @@ export default function DatasetDownloads({ slug, compact = false, kind = "datase
         <h3>{t.currentRelease} {release.version}</h3>
         {releaseTitle && <p>{releaseTitle}</p>}
         <p><time dateTime={release.date}>{release.date}</time> · <a href={release.license}>CC BY 4.0</a></p>
-        <p>{t.formatHelp}</p>
-        <div className="dataset-feature-actions">{release.files.map((file) => <a className={styles.releaseLink} key={file.name} href={file.url} aria-label={`${t.download}: ${file.label}`}>{t.download} {file.format === "XLSX" ? t.excel : file.format === "CSV" ? t.csv : file.format === "ZIP" ? t.zip : file.format}<span aria-hidden="true"> ↓</span></a>)}</div>
+        {workbook && <>
+          <a className={`primary-link ${styles.primaryDownload}`} href={workbook.url}>{t.excel}<span aria-hidden="true"> ↓</span></a>
+          <p>{t.workbookHelp}</p>
+        </>}
+        <div className={styles.secondaryDownloads}>{release.files.filter((file) => file !== workbook).map((file) => <a className={styles.releaseLink} key={file.name} href={file.url}>{file.format === "CSV" ? t.csv : file.format === "ZIP" ? t.zip : `${t.download} ${file.format}`}<span aria-hidden="true"> ↓</span></a>)}</div>
+        {release.files.some((file) => file.format === "CSV") && <p>{t.csvHelp}</p>}
         <a className={styles.releaseLink} href={release.url}>{t.currentReleaseLink}<span aria-hidden="true"> ↗</span></a>
       </div>
     </div>}

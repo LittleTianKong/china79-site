@@ -42,7 +42,7 @@ Do not change your Namecheap email MX records when connecting the website. Only 
 
 ## Editing content
 
-For reading the released dataset in Microsoft Excel, use the XLSX download, which retains column widths and text wrapping. CSV is the plain-data export for analysis and cannot retain workbook formatting. The December 5, 2026 workbook formatting update preserves the October 28 data and all source URL text.
+For reading the released dataset in Microsoft Excel, use **Download full spreadsheet (.xlsx)**. It includes the Master data and Codebook, with column widths and text wrapping preserved. CSV is a single data table for analysis, with no workbook formatting or Codebook tab. The December 5, 2026 update improves date-column widths and row layout, preserves all four workbook sheets, and normalizes line breaks in CSV source fields. All October 28 records and full source URLs are preserved; the version and download URLs remain unchanged.
 
 Shared English and Chinese identity, mission, vision, pillars, collection descriptions, research questions, and publishing commitments live in `lib/initiative.ts`.
 
