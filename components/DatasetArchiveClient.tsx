@@ -25,6 +25,7 @@ const copy = {
     github: "View release on GitHub",
     license: "License",
     releases: "Published versions",
+    formatHelp: "For Microsoft Excel, choose the XLSX workbook. CSV files contain plain data and do not retain column widths or text wrapping.",
   },
   zh: {
     back: "返回数据集",
@@ -45,6 +46,7 @@ const copy = {
     github: "在 GitHub 查看此版本",
     license: "许可协议",
     releases: "已发布版本",
+    formatHelp: "使用 Microsoft Excel 时，请选择 XLSX 工作簿。CSV 文件仅保存数据，不保留列宽或自动换行。",
   },
 } as const;
 
@@ -63,6 +65,7 @@ export default function DatasetArchiveClient() {
         <h1 id="archive-title">{t.title}</h1>
         <p className={styles.datasetTitle}>{dataset.title[language]}</p>
         <p className={styles.description}>{t.description}</p>
+        <p className={styles.description}>{t.formatHelp}</p>
         {dataset.releases.length === 1 && <p className={styles.firstRelease}>{t.firstRelease}</p>}
       </section>
       <section className={`container ${styles.releases}`} aria-label={t.releases}>

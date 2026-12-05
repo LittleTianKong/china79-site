@@ -42,6 +42,8 @@ Do not change your Namecheap email MX records when connecting the website. Only 
 
 ## Editing content
 
+For reading the released dataset in Microsoft Excel, use the XLSX download, which retains column widths and text wrapping. CSV is the plain-data export for analysis and cannot retain workbook formatting. The December 5, 2026 workbook formatting update preserves the October 28 data and all source URL text.
+
 Shared English and Chinese identity, mission, vision, pillars, collection descriptions, research questions, and publishing commitments live in `lib/initiative.ts`.
 
 Page-specific copy lives in `components/HomePageClient.tsx` and the corresponding client components in `components/`. The English/Chinese switch applies to all updated pages, and the language preference is retained between visits.
