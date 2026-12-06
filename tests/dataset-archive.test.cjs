@@ -114,6 +114,9 @@ test("version downloads remain in initial HTML in either language before statist
     const { default: Downloads } = load("components/DatasetDownloads.tsx", languageOverrides(language));
     const html = renderToStaticMarkup(React.createElement(Downloads, { slug: "us-china-engagement-trump1", release: oldRelease }));
     for (const file of oldRelease.files) assert.ok(html.includes(`href="${file.url}"`));
+    const workbook = oldRelease.files.find((file) => file.format === "XLSX");
+    const csv = oldRelease.files.find((file) => file.format === "CSV");
+    assert.ok(html.indexOf(`href="${workbook.url}"`) < html.indexOf(`href="${csv.url}"`));
     assert.ok(html.includes(`href="${oldRelease.url}"`));
     assert.ok(html.includes(`href="${oldRelease.license}"`));
     assert.doesNotMatch(html, />0<\/strong>/);
@@ -130,6 +133,34 @@ function renderWithStats(release, stats, compact = false, kind = "dataset") {
   const { default: Downloads } = load("components/DatasetDownloads.tsx", languageOverrides("en", { react: hooks }));
   return renderToStaticMarkup(React.createElement(Downloads, { slug: "us-china-engagement-trump1", release, compact, kind }));
 }
+
+test("download tables show Excel before CSV without changing file counts, links, or source order", () => {
+  const { trumpFirstAdministrationDataset: dataset } = load("lib/datasets.ts");
+  const release = dataset.release;
+  const files = ["CSV", "XLSX", "ZIP"].map((format, index) => ({
+    ...release.files.find((file) => file.format === format),
+    id: index + 1,
+    version: release.version,
+    count: [11, 7, 3][index],
+    size: 100,
+  }));
+  const originalOrder = files.map((file) => file.name);
+  const stats = { status: "available", files, total: 21, releasesUrl: "https://github.com/LittleTianKong/china79-site/releases", checkedAt: null };
+  for (const kind of ["dataset", "series"]) {
+    const html = renderWithStats(release, stats, false, kind);
+    const table = html.match(/<tbody>([\s\S]*?)<\/tbody>/)[1];
+    const rows = table.match(/<tr>[\s\S]*?<\/tr>/g);
+    assert.match(html, /<strong>21<\/strong>/);
+    assert.ok(rows[0].includes(`href="${files[1].url}"`));
+    assert.ok(rows[1].includes(`href="${files[0].url}"`));
+    assert.ok(rows[2].includes(`href="${files[2].url}"`));
+    for (const file of files) {
+      const row = rows.find((value) => value.includes(`href="${file.url}"`));
+      assert.ok(row.includes(`<td class="count">${file.count}</td>`));
+    }
+    assert.deepEqual(files.map((file) => file.name), originalOrder);
+  }
+});
 
 test("release download counters exclude other versions while keeping registered direct download URLs", () => {
   const { oldRelease, futureRelease } = futureReleaseFixture();
@@ -218,6 +249,9 @@ test("the bilingual archive renders old and current release notes, counts, perma
       assert.ok(html.includes(`dateTime="${release.date}"`));
       assert.ok(html.includes(release.notes[language]));
       for (const file of release.files) assert.ok(html.includes(`href="${file.url}"`));
+      const workbook = release.files.find((file) => file.format === "XLSX");
+      const csv = release.files.find((file) => file.format === "CSV");
+      assert.ok(html.indexOf(`href="${workbook.url}"`) < html.indexOf(`href="${csv.url}"`));
       for (const key of ["retainedRecords", "includedRecords", "excludedRecords"]) {
         assert.ok(html.includes(`<dd>${new Intl.NumberFormat(language === "zh" ? "zh-CN" : "en-US").format(release[key])}</dd>`));
       }

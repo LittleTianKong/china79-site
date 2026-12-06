@@ -1,3 +1,5 @@
+import { downloadAssetHistory, type DownloadAssetHistory } from "@/lib/dataset-download-history";
+
 export type DownloadSource = {
   owner: string;
   repository: string;
@@ -29,30 +31,69 @@ const integer = (value: unknown): value is number => Number.isSafeInteger(value)
 
 // GitHub counts release-asset downloads durably, including downloads outside the website.
 // Page visits, citation copies, source archives, and documentation are not counted here.
-export function summarizeDownloads(releases: unknown[], source: DownloadSource): DatasetDownloadStats {
+export function summarizeDownloads(releases: unknown[], source: DownloadSource, history: readonly DownloadAssetHistory[] = downloadAssetHistory): DatasetDownloadStats {
   const base = `https://github.com/${source.owner}/${source.repository}`;
   const files: DatasetDownloadFile[] = [];
   const seen = new Set<number>();
   const releaseTags = source.releaseTags ? new Set(source.releaseTags) : null;
+  const sourceHistory = history.filter((entry) => entry.owner.toLowerCase() === source.owner.toLowerCase()
+    && entry.repository.toLowerCase() === source.repository.toLowerCase()
+    && entry.canonicalName.startsWith(source.assetPrefix));
   for (const raw of releases) {
     if (!raw || typeof raw !== "object") throw new Error("Invalid release response");
     const release = raw as Record<string, unknown>;
     if (release.draft !== false || release.prerelease !== false || typeof release.tag_name !== "string" || !release.tag_name.startsWith(source.tagPrefix)) continue;
     if (releaseTags && !releaseTags.has(release.tag_name)) continue;
     if (!Array.isArray(release.assets)) throw new Error("Invalid asset response");
+    const releaseHistory = sourceHistory.filter((entry) => entry.releaseTag === release.tag_name);
+    const historicalNames = new Map<number, string>();
+    for (const entry of releaseHistory) {
+      for (const id of entry.assetIds) {
+        if (!integer(id) || historicalNames.has(id)) throw new Error("Invalid historical asset configuration");
+        historicalNames.set(id, entry.canonicalName);
+      }
+    }
+    const assets = new Map<number, { id: number; name: string; count: number; size: number; format: string }>();
     for (const rawAsset of release.assets) {
       if (!rawAsset || typeof rawAsset !== "object") throw new Error("Invalid asset");
       const asset = rawAsset as Record<string, unknown>;
-      if (typeof asset.name !== "string" || !asset.name.startsWith(source.assetPrefix) || asset.state !== "uploaded") continue;
+      const historical = typeof asset.id === "number" && historicalNames.has(asset.id);
+      if (historical && asset.state !== "uploaded") throw new Error("Historical download asset unavailable");
+      if (typeof asset.name !== "string" || (!asset.name.startsWith(source.assetPrefix) && !historical) || asset.state !== "uploaded") continue;
       const format = asset.name.split(".").pop()?.toLowerCase() ?? "";
       if (!formats.has(format)) continue;
       if (!integer(asset.id) || !integer(asset.download_count) || !integer(asset.size)) throw new Error("Invalid download count");
+      if (!assets.has(asset.id)) assets.set(asset.id, { id: asset.id, name: asset.name, count: asset.download_count, size: asset.size, format });
+    }
+    // An incomplete rename or an accidentally deleted retained asset must never
+    // silently lower the cumulative total. The API will show unavailable while
+    // a complete provider snapshot is absent, with direct links still usable.
+    for (const entry of releaseHistory) {
+      if (!entry.assetIds.every((id) => assets.has(id))) throw new Error("Historical download asset unavailable");
+      if (![...assets.values()].some((asset) => asset.name === entry.canonicalName)) throw new Error("Canonical download asset unavailable");
+    }
+    for (const asset of assets.values()) {
+      const canonicalName = historicalNames.get(asset.id);
+      if (canonicalName && canonicalName !== asset.name) continue;
+      if (!asset.name.startsWith(source.assetPrefix)) continue;
       if (seen.has(asset.id)) continue;
       seen.add(asset.id);
+      let count = asset.count;
+      for (const entry of releaseHistory.filter((item) => item.canonicalName === asset.name)) {
+        for (const historicalId of entry.assetIds) {
+          // Before activation or after rollback, the registered old asset may
+          // itself be canonical. Do not count that same ID a second time.
+          if (historicalId !== asset.id && !seen.has(historicalId)) {
+            count += assets.get(historicalId)!.count;
+            seen.add(historicalId);
+          }
+        }
+      }
+      if (!integer(count)) throw new Error("Invalid cumulative download count");
       files.push({
         id: asset.id, name: asset.name,
         version: release.tag_name.slice(source.tagPrefix.length),
-        count: asset.download_count, size: asset.size, format: format.toUpperCase(),
+        count, size: asset.size, format: asset.format.toUpperCase(),
         url: `${base}/releases/download/${encodeURIComponent(release.tag_name)}/${encodeURIComponent(asset.name)}`,
       });
     }

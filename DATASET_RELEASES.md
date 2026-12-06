@@ -25,6 +25,8 @@ Per-version pages are immutable publication snapshots: preserve their metadata, 
 
 Archive pages render the registered file links directly. Access to earlier versions does not depend on JavaScript download counters or on the GitHub statistics API being available. The data files themselves remain hosted as GitHub Release assets.
 
+The December 5 colored-dropdown update adds conditional cell colors to the eight existing XLSX dropdown fields and named choice ranges on the hidden Topic Tags sheet. Complete labels, including commas, are preserved. All data, source links, notes, sheet visibility and existing layout remain unchanged. XLSX is displayed before CSV. The replacement XLSX and ZIP keep their canonical URLs, while prior asset IDs are retained and their live counters are included in the current file totals; see DOWNLOAD_TRACKING.md. CSV and version 1.0.0 remain unchanged.
+
 ## Publish the next Trump dataset version
 
 1. Prepare the final data files, codebook, methodology, license, and release notes. Choose a new version number, and verify its retained, included, and excluded record counts. Do not change the existing version's files to contain the new data.

@@ -8,7 +8,7 @@ const ts = require("typescript");
 function load(file, fetch, dependencies = {}) {
   const source = ts.transpileModule(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const module = { exports: {} };
-  vm.runInNewContext(source, { module, exports: module.exports, fetch, Request, Response, AbortSignal, require: (id) => dependencies[id] ?? require(id) }, { filename: file });
+  vm.runInNewContext(source, { module, exports: module.exports, fetch, Request, Response, AbortSignal, require: (id) => dependencies[id] ?? (id === "@/lib/dataset-download-history" ? load("lib/dataset-download-history.ts") : require(id)) }, { filename: file });
   return module.exports;
 }
 const source = { owner: "LittleTianKong", repository: "china79-site", tagPrefix: "us-china-engagement-v", assetPrefix: "us-china-engagement-data-" };
@@ -63,6 +63,65 @@ test("deduplicates assets and rejects malformed counts rather than displaying fa
   const { summarizeDownloads } = load("lib/dataset-downloads.ts");
   assert.equal(summarizeDownloads([release([asset(1, 12), asset(1, 12)])], source).total, 12);
   for (const count of [-1, "12", null, 1.5]) assert.throws(() => summarizeDownloads([release([asset(1, count)])], source));
+});
+
+const cumulativeName = "us-china-engagement-data-v1.0.0.xlsx";
+const retainedName = `formatting-history-${cumulativeName}`;
+const cumulativeHistory = [{ owner: source.owner, repository: source.repository, releaseTag: "us-china-engagement-v1.0.0", canonicalName: cumulativeName, assetIds: [40] }];
+
+test("history configuration does not double-count an asset before activation or after rollback", () => {
+  const { summarizeDownloads } = load("lib/dataset-downloads.ts");
+  for (const assets of [[asset(40, 17, cumulativeName)], [asset(40, 17, cumulativeName), asset(41, 2, `pending-${cumulativeName}`)]]) {
+    const result = summarizeDownloads([release(assets)], source, cumulativeHistory);
+    assert.equal(result.total, 17);
+    assert.equal(result.files.length, 1);
+    assert.equal(result.files[0].id, 40);
+  }
+});
+
+test("replacement counters include live retained asset counts under one canonical file", () => {
+  const { summarizeDownloads } = load("lib/dataset-downloads.ts");
+  const releases = [release([asset(40, 19, retainedName), asset(41, 3, cumulativeName), asset(41, 3, cumulativeName), asset(42, 6, "us-china-engagement-data-v1.0.0.csv"), asset(49, 999, `unregistered-${retainedName}`)])];
+  const result = summarizeDownloads(releases, source, cumulativeHistory);
+  assert.equal(result.total, 28);
+  assert.equal(result.files.length, 2);
+  const workbook = result.files.find((file) => file.name === cumulativeName);
+  assert.equal(workbook.count, 22);
+  assert.equal(workbook.id, 41);
+  assert.ok(workbook.url.endsWith(`/${cumulativeName}`));
+  const newer = summarizeDownloads([release([asset(40, 20, retainedName), asset(41, 5, cumulativeName)])], source, cumulativeHistory);
+  assert.equal(newer.total, 25);
+});
+
+test("cumulative history is scoped to repository, release and current-release filters", () => {
+  const { summarizeDownloads } = load("lib/dataset-downloads.ts");
+  const first = release([asset(40, 19, retainedName), asset(41, 3, cumulativeName)]);
+  const nextTag = "us-china-engagement-v1.1.0";
+  const next = release([asset(42, 5, "us-china-engagement-data-v1.1.0.xlsx")], { tag_name: nextTag });
+  assert.equal(summarizeDownloads([first, next], source, cumulativeHistory).total, 27);
+  assert.equal(summarizeDownloads([first, next], { ...source, releaseTags: [nextTag] }, cumulativeHistory).total, 5);
+  assert.equal(summarizeDownloads([first], { ...source, repository: "different-repository" }, cumulativeHistory).total, 3);
+});
+
+test("missing retained or canonical assets fail rather than lower totals during replacement", () => {
+  const { summarizeDownloads } = load("lib/dataset-downloads.ts");
+  assert.throws(() => summarizeDownloads([release([asset(41, 3, cumulativeName)])], source, cumulativeHistory), /Historical download asset unavailable/);
+  assert.throws(() => summarizeDownloads([release([asset(40, 19, retainedName), asset(41, 0, `pending-${cumulativeName}`)])], source, cumulativeHistory), /Canonical download asset unavailable/);
+  assert.throws(() => summarizeDownloads([release([asset(40, -1, retainedName), asset(41, 3, cumulativeName)])], source, cumulativeHistory), /Invalid download count/);
+});
+
+test("multiple formatting updates retain each immutable historical asset exactly once", () => {
+  const { summarizeDownloads } = load("lib/dataset-downloads.ts");
+  const history = [{ ...cumulativeHistory[0], assetIds: [40, 41] }];
+  const result = summarizeDownloads([release([asset(40, 19, retainedName), asset(41, 3, `second-${retainedName}`), asset(42, 4, cumulativeName)])], source, history);
+  assert.equal(result.total, 26);
+  assert.equal(result.files.length, 1);
+  assert.equal(result.files[0].id, 42);
+  const rollbackHistory = [{ ...cumulativeHistory[0], assetIds: [40, 41, 42] }];
+  const rolledBack = summarizeDownloads([release([asset(40, 19, cumulativeName), asset(41, 3, retainedName), asset(42, 4, `rollback-${retainedName}`)])], source, rollbackHistory);
+  assert.equal(rolledBack.total, 26);
+  assert.equal(rolledBack.files.length, 1);
+  assert.equal(rolledBack.files[0].id, 40);
 });
 
 test("loads every release page and shares a revalidated fetch cache", async () => {

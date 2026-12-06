@@ -68,6 +68,8 @@ export default function DatasetDownloads({ slug, compact = false, kind = "datase
     status: versionFiles.length ? "available" : "unreleased",
     total: hasCurrentFiles ? versionFiles.reduce((sum, file) => sum + file.count, 0) : null,
   } : allStats;
+  const displayFiles = stats ? [...stats.files].sort((a, b) =>
+    Number(b.format === "XLSX") - Number(a.format === "XLSX")) : [];
   const checkedAt = typeof stats?.checkedAt === "string" && !Number.isNaN(Date.parse(stats.checkedAt)) ? stats.checkedAt : null;
   const checkedLabel = checkedAt ? new Intl.DateTimeFormat(language === "zh" ? "zh-CN" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(checkedAt)) : null;
 
@@ -128,7 +130,7 @@ export default function DatasetDownloads({ slug, compact = false, kind = "datase
       <div className={styles.icon} aria-hidden="true"><svg width="28" height="30" viewBox="0 0 20 22" fill="none"><path d="M10 2v11m-4-4 4 4 4-4M3 15v4h14v-4" stroke="currentColor" strokeWidth="1.2" /></svg></div><div><h3>{release ? t.refreshing : t.forthcoming}</h3><p>{release ? t.refreshingText : kind === "series" ? t.seriesForthcomingText : t.forthcomingText}</p></div>
     </div> : <>
       <p className={styles.caption}>{kind === "series" ? t.seriesSummary : release ? t.versionSummary : t.summary}</p>
-      <div className={styles.tableWrap}><table><caption className={styles.visuallyHidden}>{t.label}</caption><thead><tr><th scope="col">{t.file}</th><th scope="col">{kind === "series" ? t.release : t.version}</th><th scope="col">{t.downloads}</th><th scope="col"><span className={styles.visuallyHidden}>{t.download}</span></th></tr></thead><tbody>{stats.files.map((file) => <tr key={file.id}><th scope="row"><span className={styles.format}>{file.format}</span><span className={styles.filename}>{file.name}</span></th><td>{file.version}</td><td className={styles.count}>{number.format(file.count)}</td><td><a href={file.url} aria-label={`${t.download}: ${file.name}`}>{t.download}<span aria-hidden="true"> ↓</span></a></td></tr>)}</tbody></table></div>
+      <div className={styles.tableWrap}><table><caption className={styles.visuallyHidden}>{t.label}</caption><thead><tr><th scope="col">{t.file}</th><th scope="col">{kind === "series" ? t.release : t.version}</th><th scope="col">{t.downloads}</th><th scope="col"><span className={styles.visuallyHidden}>{t.download}</span></th></tr></thead><tbody>{displayFiles.map((file) => <tr key={file.id}><th scope="row"><span className={styles.format}>{file.format}</span><span className={styles.filename}>{file.name}</span></th><td>{file.version}</td><td className={styles.count}>{number.format(file.count)}</td><td><a href={file.url} aria-label={`${t.download}: ${file.name}`}>{t.download}<span aria-hidden="true"> ↓</span></a></td></tr>)}</tbody></table></div>
       <a className={styles.releaseLink} href={stats.releasesUrl}>{t.releases} ↗</a>
     </>}
     <details className={styles.method}><summary>{t.method}</summary><p>{t.explanation}</p></details>
