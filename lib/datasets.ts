@@ -7,6 +7,7 @@ export type DatasetRelease = {
   path: string;
   license: string;
   files: readonly { name: string; label: string; format: string; encodingFormat: string; url: string }[];
+  codebook?: { name: string; url: string };
   retainedRecords: number;
   includedRecords: number;
   excludedRecords: number;
@@ -35,6 +36,10 @@ export const trumpFirstAdministrationReleases: readonly DatasetRelease[] = [
     excludedRecords: 0,
     fieldCount: 22,
     populatedCells: 32976,
+    codebook: {
+      name: "us-china-engagement-codebook-trump1-v2.0.0.csv",
+      url: "https://github.com/LittleTianKong/china79-site/releases/download/us-china-engagement-trump1-v2.0.0/us-china-engagement-codebook-trump1-v2.0.0.csv",
+    },
     notes: {
       en: "The December 8, 2026 update removes cell comments (notes), makes Not reported text black without underlining, and aligns the Codebook with the current 22-field Master table in A:V. The Codebook directs record-specific qualifications to Notes (O); obsolete Verification Notes (W) and removed cell-note references have been deleted. These formatting and Codebook corrections leave all Master values unchanged: 1,500 documented contact records and 32,976 populated data cells. All four sheets are retained. Record IDs run from China79-TRUMP-0001 to China79-TRUMP-1500; the ZIP retains the crosswalk for 805 IDs changed in the earlier December 8 source refresh. Audit & ID History refers to historical IDs. Internal Codebook revision 2.2.2 is distinct from the public release and citation, which remain 2.0.0. CSV source-field line breaks are normalized with full URLs preserved; the data CSV is unchanged by the Codebook correction. The total includes 19 unresolved contact groups and 7 aggregate records, each counted once; it is not 1,500 separately identifiable meetings. Existing download URLs and cumulative counts are preserved; version 1.0.0 remains unchanged.",
       zh: "2026年12月8日的更新删除单元格批注（备注），将 Not reported 文字统一为黑色且无下划线，并使 Codebook 与当前 Master 的 A:V 共22个字段一致。Codebook 将记录特有的限定说明指向 Notes（O列），删除了已移除的 Verification Notes（W列）定义及对已删除单元格备注的引用。这些格式及 Codebook 修订不改变 Master 的任何单元格值：仍有1,500条有公开资料支持的接触记录及32,976个非空数据单元格，全部四张工作表均保留。记录编号为 China79-TRUMP-0001 至 China79-TRUMP-1500；ZIP 保留12月8日较早一次来源表更新中805个变更编号的新旧对照表。Audit & ID History 使用历史编号。Codebook 内部修订编号仍为2.2.2，与公开发布及引用版本2.0.0相区分。CSV 来源字段中的换行已规范化，完整链接保留；此次 Codebook 修订不改变数据 CSV。总数包含19条分组尚未厘清的接触记录及7条汇总记录，各计一次，并不代表1,500场可单独识别的会晤。现有下载链接和累计下载次数保留；1.0.0版不变。",

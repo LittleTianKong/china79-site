@@ -37,6 +37,8 @@ Per-version pages are immutable publication snapshots: preserve their metadata, 
 
 Archive pages render the registered file links directly. Access to earlier versions does not depend on JavaScript download counters or on the GitHub statistics API being available. The data files themselves remain hosted as GitHub Release assets.
 
+The current 2.0.0 release also exposes its existing standalone Codebook CSV next to the data CSV, on the dataset, series, and version pages and in the version archive. Both CSVs are already included in the complete ZIP. Register this documentation under the release's optional `codebook` property, separately from `files`: codebook downloads are not data-file distributions and do not contribute to dataset download totals. The earlier 1.0.0 snapshot is unchanged.
+
 The December 5 colored-dropdown update added conditional cell colors to the eight existing XLSX dropdown fields and named choice ranges on the hidden Topic Tags sheet. It preserved complete labels, data, source links, notes, sheet visibility and layout. Those formatting changes describe that export; the December 8 workbook retains the supplied source's current formatting. XLSX is displayed before CSV. Replacement assets keep their canonical URLs, while prior asset IDs are retained and their live counters are included in the current file totals; see DOWNLOAD_TRACKING.md.
 
 ## Publish the next Trump dataset version

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { Fragment, useEffect, useId, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import type { DatasetDownloadStats } from "@/lib/dataset-downloads";
 import type { DatasetRelease } from "@/lib/datasets";
@@ -21,6 +21,8 @@ const copy = {
     file: "Dataset file", version: "Version", downloads: "Downloads", download: "Download", summary: "Across published dataset files", pending: "Download totals available after release",
     versionSummary: "Files in this version",
     excel: "Download full spreadsheet (.xlsx)", csv: "CSV — data only", zip: "Complete package (.zip)",
+    codebook: "Download codebook (.csv)",
+    csvCodebookHelp: "Use the CSV with its accompanying codebook for field definitions and counting rules. The complete package includes both files.",
     workbookHelp: "Includes Master data and Codebook; formatted for Excel.",
     csvHelp: "CSV contains one data table, with no formatting or Codebook tab. Choose the full spreadsheet for use in Excel.",
   },
@@ -38,6 +40,8 @@ const copy = {
     file: "数据文件", version: "版本", downloads: "下载次数", download: "下载", summary: "所有已发布数据文件的合计", pending: "发布后将显示下载统计",
     versionSummary: "此版本的数据文件",
     excel: "下载完整工作簿（.xlsx）", csv: "CSV — 仅数据", zip: "完整文件包（.zip）",
+    codebook: "下载编码手册（.csv）",
+    csvCodebookHelp: "使用 CSV 时，请同时参阅配套编码手册中的字段定义和计数规则。完整文件包包含这两个文件。",
     workbookHelp: "包含 Master 数据表和 Codebook 编码手册；保留适合 Excel 阅读的格式。",
     csvHelp: "CSV 仅包含一张数据表，不保留格式，也没有 Codebook 工作表。使用 Excel 时，请选择完整工作簿。",
   },
@@ -121,8 +125,11 @@ export default function DatasetDownloads({ slug, compact = false, kind = "datase
           <a className={`primary-link ${styles.primaryDownload}`} href={workbook.url}>{t.excel}<span aria-hidden="true"> ↓</span></a>
           <p>{t.workbookHelp}</p>
         </>}
-        <div className={styles.secondaryDownloads}>{release.files.filter((file) => file !== workbook).map((file) => <a className={styles.releaseLink} key={file.name} href={file.url}>{file.format === "CSV" ? t.csv : file.format === "ZIP" ? t.zip : `${t.download} ${file.format}`}<span aria-hidden="true"> ↓</span></a>)}</div>
-        {release.files.some((file) => file.format === "CSV") && <p>{t.csvHelp}</p>}
+        <div className={styles.secondaryDownloads}>{release.files.filter((file) => file !== workbook).map((file) => <Fragment key={file.name}>
+          <a className={styles.releaseLink} href={file.url}>{file.format === "CSV" ? t.csv : file.format === "ZIP" ? t.zip : `${t.download} ${file.format}`}<span aria-hidden="true"> ↓</span></a>
+          {file.format === "CSV" && release.codebook && <a className={styles.releaseLink} href={release.codebook.url}>{t.codebook}<span aria-hidden="true"> ↓</span></a>}
+        </Fragment>)}</div>
+        {release.files.some((file) => file.format === "CSV") && <p>{release.codebook ? t.csvCodebookHelp : t.csvHelp}</p>}
         <a className={styles.releaseLink} href={release.url}>{t.currentReleaseLink}<span aria-hidden="true"> ↗</span></a>
       </div>
     </div>}

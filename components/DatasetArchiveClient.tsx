@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { trumpFirstAdministrationDataset as dataset } from "@/lib/datasets";
 import styles from "./DatasetArchiveClient.module.css";
@@ -27,6 +28,8 @@ const copy = {
     releases: "Published versions",
     excel: "Download full spreadsheet (.xlsx)",
     csv: "CSV — data only",
+    codebook: "Download codebook (.csv)",
+    csvCodebookHelp: "Use the CSV with its accompanying codebook for field definitions and counting rules. The complete package includes both files.",
     zip: "Complete package (.zip)",
     workbookHelp: "Includes Master data and Codebook; formatted for Excel.",
     csvHelp: "CSV contains one data table, with no formatting or Codebook tab.",
@@ -52,6 +55,8 @@ const copy = {
     releases: "已发布版本",
     excel: "下载完整工作簿（.xlsx）",
     csv: "CSV — 仅数据",
+    codebook: "下载编码手册（.csv）",
+    csvCodebookHelp: "使用 CSV 时，请同时参阅配套编码手册中的字段定义和计数规则。完整文件包包含这两个文件。",
     zip: "完整文件包（.zip）",
     workbookHelp: "包含 Master 数据表和 Codebook 编码手册；保留适合 Excel 阅读的格式。",
     csvHelp: "CSV 仅包含一张数据表，不保留格式，也没有 Codebook 工作表。",
@@ -104,10 +109,13 @@ export default function DatasetArchiveClient() {
                   </div>}
                   <div className={styles.actions}>
                     <div className={styles.files}>
-                      {release.files.filter((file) => file !== workbook).map((file) => <a key={file.name} href={file.url}>{file.format === "CSV" ? t.csv : file.format === "ZIP" ? t.zip : `${t.download} ${file.format}`}<span aria-hidden="true"> ↓</span></a>)}
+                      {release.files.filter((file) => file !== workbook).map((file) => <Fragment key={file.name}>
+                        <a href={file.url}>{file.format === "CSV" ? t.csv : file.format === "ZIP" ? t.zip : `${t.download} ${file.format}`}<span aria-hidden="true"> ↓</span></a>
+                        {file.format === "CSV" && release.codebook && <a href={release.codebook.url}>{t.codebook}<span aria-hidden="true"> ↓</span></a>}
+                      </Fragment>)}
                     </div>
                   </div>
-                  {release.files.some((file) => file.format === "CSV") && <p className={styles.formatHelp}>{t.csvHelp}</p>}
+                  {release.files.some((file) => file.format === "CSV") && <p className={styles.formatHelp}>{release.codebook ? t.csvCodebookHelp : t.csvHelp}</p>}
                   <div className={styles.actions}>
                     <Link className={styles.permalink} href={release.path}>{t.view}<span aria-hidden="true"> →</span></Link>
                   </div>
