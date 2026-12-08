@@ -12,7 +12,9 @@ The first member is **U.S.–China Official Contacts: Trump’s First Administra
 - `us-china-engagement-data-trump1-v2.0.0.xlsx`
 - `us-china-engagement-data-trump1-v2.0.0.zip`
 
-Version 2.0.0 contains 1,500 documented contact records across 23 fields, all included in the total. Website citations identify version 2.0.0 and its permanent version page; the public release tag is `us-china-engagement-trump1-v2.0.0`. Version 1.0.0 retains its original 745/719/26 metadata and historical asset counters. Seven further datasets remain planned.
+Version 2.0.0 contains 1,500 documented contact records across 23 fields and 34,476 populated data cells, all records included in the total. Its December 8, 2026 update uses the unmodified XLSX export from the supplied Google Sheet, with all four sheets and formatting retained. The source Codebook's internal revision 2.2.2 is distinct from public version 2.0.0 and its permanent citation. The source supplies consecutive IDs ending at 1500, with 805 IDs changed and all other Master values and row order unchanged. The ZIP includes `us-china-engagement-id-crosswalk-trump1-20261208.csv`, while the workbook's historical audit is preserved as supplied. The public release tag and canonical download URLs remain unchanged. Version 1.0.0 retains its original 745/719/26 metadata and historical asset counters. Seven further datasets remain planned.
+
+For the December 8 replacements, `lib/dataset-download-history.ts` registers current CSV asset `838665466`, XLSX asset `839171311`, and ZIP asset `839171339` before replacement, alongside the existing XLSX and ZIP predecessors. Keep all of these assets under unique history names so every current file continues to include its predecessors' live download counts. Do not freeze the totals at a saved baseline or delete retained assets.
 
 The page exposes direct links from the confirmed release metadata even while GitHub statistics are loading, unavailable, or cached before the release. In those states, file availability stays visible and download counts are not fabricated. The [version archive](https://china79.org/data/us-china-engagement/trump-first-administration/versions) also lists every registered release with permanent version pages, citations, notes, counts, and direct file links, independently of the statistics API.
 
@@ -43,14 +45,14 @@ To add another member, add its metadata to the series' `members` array, give it 
 - Download counts for matching uploaded dataset assets in stable public releases; series/catalog endpoints select only current registered release tags, while member endpoints retain the history used by individual version pages.
 - Supported extensions: CSV, TSV, XLSX, JSON, Parquet, ZIP, DTA, SAV, RDS.
 - Downloads directly from GitHub are included too.
-- For authorized formatting replacements within a release, each current file's count includes the live counters of its explicitly registered, retained predecessor assets. Those predecessors are not displayed as additional downloadable rows.
+- For authorized in-place replacements within a release, each current file's count includes the live counters of its explicitly registered, retained predecessor assets. Those predecessors are not displayed as additional downloadable rows.
 - Page visits, email access inquiries, citation copies, documentation files without the data prefix, and GitHub's generated source archives are excluded.
 
 These are file-download counts reported by GitHub. They can include repeat downloads and automated traffic; they do not measure unique people or prove a completed local save. Deleting or replacing release assets can remove or reset their counts. Keep old assets to retain the release history. Files hosted elsewhere are not included.
 
 No releases means **not released**, rather than a fabricated zero. A published file with no downloads legitimately shows zero. If GitHub is unavailable, the site shows an unavailable state and keeps the dataset page usable.
 
-## Formatting replacements without resetting counts
+## In-place replacements without resetting counts
 
 GitHub assigns a new asset ID and counter when file contents are replaced. `lib/dataset-download-history.ts` maps retained asset IDs to a repository, release tag, and canonical filename. `summarizeDownloads` adds their live counters to the current file once, including downloads made after the replacement. This is based on GitHub counts, not a fixed offset or estimated baseline.
 

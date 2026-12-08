@@ -25,7 +25,7 @@ export const trumpFirstAdministrationReleases: readonly DatasetRelease[] = [
   {
     version: "2.0.0",
     date: "2026-10-23",
-    updated: "2026-12-05",
+    updated: "2026-12-08",
     tag: "us-china-engagement-trump1-v2.0.0",
     url: "https://github.com/LittleTianKong/china79-site/releases/tag/us-china-engagement-trump1-v2.0.0",
     path: `${trumpDatasetPath}/versions/2.0.0`,
@@ -36,8 +36,8 @@ export const trumpFirstAdministrationReleases: readonly DatasetRelease[] = [
     fieldCount: 23,
     populatedCells: 34476,
     notes: {
-      en: "The December 5, 2026 download update improves Excel date-column widths, text wrapping and row layout. Eight dropdown fields now have automatic cell colors, with complete choice labels preserved. The full XLSX workbook retains all four sheets: Master, Codebook, Topic Tags, and Audit & ID History. Source-field line breaks were normalized in the CSV; all records and full source URLs are preserved. The data was refreshed on October 28, 2026 within the existing 2.0.0 release: 1,500 documented contact records across 23 fields, all included in the total. The records include 19 unresolved contact groups and 7 aggregate records, each counted once; the total does not represent 1,500 separately identifiable meetings. Verification notes and ID history are retained in the workbook. The source Codebook’s working revision label was aligned to public version 2.0.0. The existing release version and download URLs are retained; version 1.0.0 remains unchanged.",
-      zh: "2026年12月5日的下载文件更新优化了 Excel 日期列宽、自动换行及行高。八个下拉字段现支持随选项变化的单元格颜色，并保留完整选项名称。完整 XLSX 工作簿保留全部四张工作表：Master、Codebook、Topic Tags 和 Audit & ID History。CSV 来源字段中的换行已规范化；所有记录及完整来源链接均保留。数据于2026年10月28日在原有2.0.0版本内更新：现含1,500条有公开资料支持的接触记录、23个字段，全部纳入总数。其中19条为分组尚未厘清的接触记录，7条为汇总记录，各计一次；总数并不代表1,500场可单独识别的会晤。工作簿保留核验备注及编号历史。来源编码手册中的工作修订编号已统一为公开版本2.0.0，沿用现有发布版本及下载链接；1.0.0版保持不变。",
+      en: "The December 8, 2026 update publishes the unmodified XLSX export from the supplied Google Sheet, retaining all four sheets and their formatting. Master contains 1,500 documented contact records, 23 fields and 34,476 populated data cells. The supplied Record IDs now run consecutively from China79-TRUMP-0001 to China79-TRUMP-1500; 805 IDs differ from the preceding public files. All other Master values and row order are unchanged. The ZIP includes an old-to-new ID crosswalk. The source Codebook retains internal working revision 2.2.2, while the public release and citation remain version 2.0.0. Audit & ID History is retained as supplied and refers to historical IDs; use the crosswalk when matching earlier references. CSV line breaks in source and verification-note fields are normalized while preserving full source URLs. The total includes 19 unresolved contact groups and 7 aggregate records, each counted once, rather than 1,500 separately identifiable meetings. Existing download URLs and cumulative download counts are preserved; version 1.0.0 remains unchanged.",
+      zh: "2026年12月8日的更新直接发布所提供 Google 表格导出的 XLSX 文件，不修改导出文件，保留全部四张工作表及其格式。Master 含1,500条有公开资料支持的接触记录、23个字段及34,476个非空数据单元格。来源表中的记录编号现连续排列为 China79-TRUMP-0001 至 China79-TRUMP-1500，其中805个编号与此前公开文件不同；Master 的其他单元格值及行顺序均未改变。ZIP 包含新旧编号对照表。来源 Codebook 保留内部工作修订编号2.2.2，公开发布版本及引用版本仍为2.0.0。Audit & ID History 按来源原样保留，其中使用的是历史编号；匹配早期引用时请查阅编号对照表。CSV 来源及核验备注字段中的换行已规范化，完整来源链接保留。总数包括19条分组尚未厘清的接触记录及7条汇总记录，各计一次，并不代表1,500场可单独识别的会晤。现有下载链接及累计下载次数保留；1.0.0版保持不变。",
     },
     files: [
       { name: "us-china-engagement-data-trump1-v2.0.0.xlsx", label: "Excel workbook", format: "XLSX", encodingFormat: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", url: "https://github.com/LittleTianKong/china79-site/releases/download/us-china-engagement-trump1-v2.0.0/us-china-engagement-data-trump1-v2.0.0.xlsx" },

@@ -16,14 +16,21 @@ export const downloadAssetHistory: readonly DownloadAssetHistory[] = [
     owner: "LittleTianKong",
     repository: "china79-site",
     releaseTag: "us-china-engagement-trump1-v2.0.0",
+    canonicalName: "us-china-engagement-data-trump1-v2.0.0.csv",
+    assetIds: [838665466],
+  },
+  {
+    owner: "LittleTianKong",
+    repository: "china79-site",
+    releaseTag: "us-china-engagement-trump1-v2.0.0",
     canonicalName: "us-china-engagement-data-trump1-v2.0.0.xlsx",
-    assetIds: [838665497, 839126656],
+    assetIds: [838665497, 839126656, 839171311],
   },
   {
     owner: "LittleTianKong",
     repository: "china79-site",
     releaseTag: "us-china-engagement-trump1-v2.0.0",
     canonicalName: "us-china-engagement-data-trump1-v2.0.0.zip",
-    assetIds: [838665522, 839126681],
+    assetIds: [838665522, 839126681, 839171339],
   },
 ];
